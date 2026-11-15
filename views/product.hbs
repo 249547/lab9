@@ -1,0 +1,93 @@
+<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Shop</a> <span aria-hidden="true">/</span> <a href="/?category={{product.category}}#products">{{product.category}}</a>
+  </nav>
+
+  <section class="product-detail">
+    <div class="detail-tile" style="background: {{product.color}}" aria-hidden="true">{{product.emoji}}</div>
+
+    <div class="detail-info">
+      <h1>{{product.name}}</h1>
+      <p class="card-meta">
+        {{#if product.reviewCount}}
+          {{stars product.avgRating}}
+          <a href="#reviews" class="muted">{{rating product.avgRating}} · {{product.reviewCount}} {{plural product.reviewCount 'review' 'reviews'}}</a>
+        {{else}}
+          <a href="#reviews" class="muted">No reviews yet</a>
+        {{/if}}
+      </p>
+      <p class="price price-large">{{money product.priceCents}}</p>
+      <p class="detail-desc">{{product.description}}</p>
+
+      {{#if outOfStock}}
+        <p class="stock stock-out">Sold out</p>
+      {{else}}
+        {{#if lowStock}}<p class="stock stock-low">Only {{product.stock}} left</p>{{else}}<p class="stock">In stock</p>{{/if}}
+        <form class="buy-form" method="post" action="/cart/add">
+          {{> csrf}}
+          <input type="hidden" name="productId" value="{{product.id}}">
+          <input type="hidden" name="returnTo" value="/products/{{product.id}}">
+          <label for="quantity">Quantity</label>
+          <input id="quantity" class="input input-qty" type="number" name="quantity" value="1" min="1" max="{{product.stock}}">
+          <button type="submit" class="btn btn-primary btn-large">Add to cart</button>
+        </form>
+      {{/if}}
+    </div>
+  </section>
+
+  <section class="reviews" id="reviews">
+    <h2>Reviews</h2>
+
+    <div class="reviews-layout">
+      <div>
+        {{#if reviews.length}}
+          <ul class="review-list">
+            {{#each reviews}}
+              <li class="review">
+                <div class="review-head">
+                  <strong>{{authorName}}</strong>
+                  {{stars rating}}
+                  <span class="muted">{{date createdAt}}</span>
+                </div>
+                <p>{{comment}}</p>
+              </li>
+            {{/each}}
+          </ul>
+        {{else}}
+          <div class="empty">
+            <h3>No reviews yet</h3>
+            <p>Bought this? Tell other shoppers what you think.</p>
+          </div>
+        {{/if}}
+      </div>
+
+      <aside class="review-form-box">
+        <h3>Write a review</h3>
+        {{#if user}}
+          <form method="post" action="/products/{{product.id}}/reviews" class="stack">
+            {{> csrf}}
+            <fieldset class="rating-field">
+              <legend>Your rating</legend>
+              <div class="rating-options">
+                <label><input type="radio" name="rating" value="5" required> 5</label>
+                <label><input type="radio" name="rating" value="4"> 4</label>
+                <label><input type="radio" name="rating" value="3"> 3</label>
+                <label><input type="radio" name="rating" value="2"> 2</label>
+                <label><input type="radio" name="rating" value="1"> 1</label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="comment">Your review</label>
+              <textarea id="comment" class="input" name="comment" rows="4" minlength="3" maxlength="1000" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Post review</button>
+            <p class="muted small">Posting again replaces your earlier review of this product.</p>
+          </form>
+        {{else}}
+          <p>Log in to review this product.</p>
+          <a class="btn btn-primary" href="/login">Log in</a>
+        {{/if}}
+      </aside>
+    </div>
+  </section>
+</div>

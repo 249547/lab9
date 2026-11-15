@@ -1,0 +1,77 @@
+<div class="container">
+  <h1 class="page-title">Checkout</h1>
+
+  {{#if formError}}<p class="flash flash-error" role="alert">{{formError}} <a href="/cart">Review your cart</a></p>{{/if}}
+
+  <div class="cart-layout">
+    <form class="checkout-form stack" method="post" action="/checkout" novalidate>
+      {{> csrf}}
+
+      <fieldset class="panel">
+        <legend>Delivery details</legend>
+
+        <div class="field {{#if errors.fullName}}has-error{{/if}}">
+          <label for="fullName">Full name</label>
+          <input id="fullName" class="input" type="text" name="fullName" value="{{form.fullName}}" autocomplete="name" required {{#if errors.fullName}}aria-describedby="err-fullName" aria-invalid="true"{{/if}}>
+          {{#if errors.fullName}}<p class="field-error" id="err-fullName">{{errors.fullName}}</p>{{/if}}
+        </div>
+
+        <div class="field {{#if errors.phone}}has-error{{/if}}">
+          <label for="phone">Phone</label>
+          <input id="phone" class="input" type="tel" name="phone" value="{{form.phone}}" autocomplete="tel" required {{#if errors.phone}}aria-describedby="err-phone" aria-invalid="true"{{/if}}>
+          {{#if errors.phone}}<p class="field-error" id="err-phone">{{errors.phone}}</p>{{/if}}
+        </div>
+
+        <div class="field {{#if errors.address}}has-error{{/if}}">
+          <label for="address">Street address</label>
+          <input id="address" class="input" type="text" name="address" value="{{form.address}}" autocomplete="street-address" required {{#if errors.address}}aria-describedby="err-address" aria-invalid="true"{{/if}}>
+          {{#if errors.address}}<p class="field-error" id="err-address">{{errors.address}}</p>{{/if}}
+        </div>
+
+        <div class="field-row">
+          <div class="field {{#if errors.city}}has-error{{/if}}">
+            <label for="city">City</label>
+            <input id="city" class="input" type="text" name="city" value="{{form.city}}" autocomplete="address-level2" required {{#if errors.city}}aria-describedby="err-city" aria-invalid="true"{{/if}}>
+            {{#if errors.city}}<p class="field-error" id="err-city">{{errors.city}}</p>{{/if}}
+          </div>
+          <div class="field">
+            <label for="postalCode">Postal code <span class="muted">(optional)</span></label>
+            <input id="postalCode" class="input" type="text" name="postalCode" value="{{form.postalCode}}" autocomplete="postal-code">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Payment</legend>
+        {{#if errors.paymentMethod}}<p class="field-error">{{errors.paymentMethod}}</p>{{/if}}
+        {{#each paymentMethods}}
+          <label class="radio-row">
+            <input type="radio" name="paymentMethod" value="{{value}}" {{checked value @root.form.paymentMethod}}>
+            <span>{{label}}</span>
+          </label>
+        {{/each}}
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary btn-large">Place order · {{money cart.totalCents}}</button>
+    </form>
+
+    <aside class="summary">
+      <h2>In your order</h2>
+      <ul class="mini-lines">
+        {{#each cart.lines}}
+          <li>
+            <span class="mini-tile" style="background: {{color}}" aria-hidden="true">{{emoji}}</span>
+            <span class="mini-name">{{name}} <span class="muted">× {{quantity}}</span></span>
+            <span>{{money lineTotalCents}}</span>
+          </li>
+        {{/each}}
+      </ul>
+      <dl class="summary-rows">
+        <div><dt>Subtotal</dt><dd>{{money cart.subtotalCents}}</dd></div>
+        <div><dt>Shipping</dt><dd>{{#if cart.shippingCents}}{{money cart.shippingCents}}{{else}}Free{{/if}}</dd></div>
+        <div class="summary-total"><dt>Total</dt><dd>{{money cart.totalCents}}</dd></div>
+      </dl>
+      <a class="summary-link" href="/cart">Edit cart</a>
+    </aside>
+  </div>
+</div>

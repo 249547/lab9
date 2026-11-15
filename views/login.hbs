@@ -1,0 +1,23 @@
+<div class="container auth-wrap">
+  <section class="auth-card">
+    <h1>Log in</h1>
+    <p class="muted">Welcome back. Log in to see your cart and place orders.</p>
+
+    {{#if errors.form}}<p class="flash flash-error" role="alert">{{errors.form}}</p>{{/if}}
+
+    <form method="post" action="/login" class="stack" novalidate>
+      {{> csrf}}
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" class="input" type="email" name="email" value="{{form.email}}" autocomplete="email" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" class="input" type="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-large">Log in</button>
+    </form>
+
+    <p class="auth-switch">New here? <a href="/signup">Create an account</a></p>
+  </section>
+</div>

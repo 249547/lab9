@@ -1,0 +1,37 @@
+<div class="container auth-wrap">
+  <section class="auth-card">
+    <h1>Create your account</h1>
+    <p class="muted">One account for your cart, orders and reviews.</p>
+
+    <form method="post" action="/signup" class="stack" novalidate>
+      {{> csrf}}
+      <div class="field {{#if errors.name}}has-error{{/if}}">
+        <label for="name">Full name</label>
+        <input id="name" class="input" type="text" name="name" value="{{form.name}}" autocomplete="name" required autofocus {{#if errors.name}}aria-describedby="err-name" aria-invalid="true"{{/if}}>
+        {{#if errors.name}}<p class="field-error" id="err-name">{{errors.name}}</p>{{/if}}
+      </div>
+
+      <div class="field {{#if errors.email}}has-error{{/if}}">
+        <label for="email">Email</label>
+        <input id="email" class="input" type="email" name="email" value="{{form.email}}" autocomplete="email" required {{#if errors.email}}aria-describedby="err-email" aria-invalid="true"{{/if}}>
+        {{#if errors.email}}<p class="field-error" id="err-email">{{errors.email}}</p>{{/if}}
+      </div>
+
+      <div class="field {{#if errors.password}}has-error{{/if}}">
+        <label for="password">Password</label>
+        <input id="password" class="input" type="password" name="password" autocomplete="new-password" minlength="8" required {{#if errors.password}}aria-describedby="err-password" aria-invalid="true"{{/if}}>
+        {{#if errors.password}}<p class="field-error" id="err-password">{{errors.password}}</p>{{else}}<p class="hint">At least 8 characters.</p>{{/if}}
+      </div>
+
+      <div class="field {{#if errors.confirmPassword}}has-error{{/if}}">
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" class="input" type="password" name="confirmPassword" autocomplete="new-password" required {{#if errors.confirmPassword}}aria-describedby="err-confirm" aria-invalid="true"{{/if}}>
+        {{#if errors.confirmPassword}}<p class="field-error" id="err-confirm">{{errors.confirmPassword}}</p>{{/if}}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-large">Create account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+  </section>
+</div>

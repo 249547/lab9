@@ -1,0 +1,38 @@
+<div class="container order-wrap">
+  <section class="order-hero">
+    <h1>Order #{{order.id}} is placed</h1>
+    <p class="muted">Placed on {{date order.createdAt}}. We will call {{order.phone}} before delivery.</p>
+  </section>
+
+  <div class="cart-layout">
+    <section class="panel">
+      <h2>Items</h2>
+      <ul class="mini-lines mini-lines-large">
+        {{#each order.items}}
+          <li>
+            <span class="mini-tile" aria-hidden="true">{{emoji}}</span>
+            <span class="mini-name">{{name}} <span class="muted">× {{quantity}} at {{money unitPriceCents}}</span></span>
+          </li>
+        {{/each}}
+      </ul>
+    </section>
+
+    <aside class="summary">
+      <h2>Summary</h2>
+      <dl class="summary-rows">
+        <div><dt>Subtotal</dt><dd>{{money order.subtotalCents}}</dd></div>
+        <div><dt>Shipping</dt><dd>{{#if order.shippingCents}}{{money order.shippingCents}}{{else}}Free{{/if}}</dd></div>
+        <div class="summary-total"><dt>Total</dt><dd>{{money order.totalCents}}</dd></div>
+      </dl>
+      <h3>Delivering to</h3>
+      <address>
+        {{order.fullName}}<br>
+        {{order.address}}<br>
+        {{order.city}}{{#if order.postalCode}}, {{order.postalCode}}{{/if}}
+      </address>
+      <h3>Payment</h3>
+      <p>{{paymentLabel}}</p>
+      <a class="btn btn-outline btn-block" href="/#products">Keep shopping</a>
+    </aside>
+  </div>
+</div>

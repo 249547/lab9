@@ -1,0 +1,7 @@
+{{#if flash.length}}
+  <div class="container flash-stack" role="status">
+    {{#each flash}}
+      <p class="flash flash-{{type}}">{{message}}</p>
+    {{/each}}
+  </div>
+{{/if}}

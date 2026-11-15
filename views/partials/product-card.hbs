@@ -1,0 +1,30 @@
+<article class="product-card">
+  <a class="tile" href="/products/{{id}}" style="background: {{color}}" aria-hidden="true" tabindex="-1">
+    <span class="tile-emoji">{{emoji}}</span>
+    {{#unless stock}}<span class="badge badge-out">Sold out</span>{{/unless}}
+  </a>
+  <div class="card-body">
+    <h3 class="card-title"><a href="/products/{{id}}">{{name}}</a></h3>
+    <p class="card-meta">
+      {{#if reviewCount}}
+        {{stars avgRating}} <span class="muted">{{rating avgRating}} ({{reviewCount}})</span>
+      {{else}}
+        <span class="muted">No reviews yet</span>
+      {{/if}}
+    </p>
+    <div class="card-foot">
+      <p class="price">{{money priceCents}}</p>
+      {{#if stock}}
+        <form method="post" action="/cart/add">
+          {{> csrf}}
+          <input type="hidden" name="productId" value="{{id}}">
+          <input type="hidden" name="quantity" value="1">
+          <input type="hidden" name="returnTo" value="{{@root.currentUrl}}">
+          <button type="submit" class="btn btn-small btn-primary">Add to cart</button>
+        </form>
+      {{else}}
+        <a class="btn btn-small btn-quiet" href="/products/{{id}}">View</a>
+      {{/if}}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,72 @@
+{{#unless isFiltered}}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1>Good things for everyday use.</h1>
+      <p class="hero-lede">Headphones, mugs, blankets and running shoes we would happily keep for years. Pay when it arrives, or by card.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-large" href="#products">Shop all products</a>
+        {{#unless user}}<a class="btn btn-outline btn-large" href="/signup">Create an account</a>{{/unless}}
+      </div>
+    </div>
+
+    <div class="hero-mosaic" aria-hidden="true">
+      <span class="mosaic-tile m1" style="background:#C9D8F0">🎧</span>
+      <span class="mosaic-tile m2" style="background:#F1D0C6">☕</span>
+      <span class="mosaic-tile m3" style="background:#DCEBC8">🧘</span>
+      <span class="mosaic-tile m4" style="background:#F6EBB5">💡</span>
+      <span class="mosaic-tile m5" style="background:#CBE3DE">🎒</span>
+      <span class="mosaic-tile m6" style="background:#F9DDB9">👟</span>
+    </div>
+  </div>
+</section>
+
+<section class="perks" aria-label="Store policies">
+  <ul class="container perks-list">
+    <li><strong>Free shipping</strong> on orders over $100</li>
+    <li><strong>30-day returns</strong> on every order</li>
+    <li><strong>Pay on delivery</strong> available</li>
+  </ul>
+</section>
+{{/unless}}
+
+<section class="container listing" id="products">
+  <div class="section-head">
+    <h2>{{#if isFiltered}}Search results{{else}}All products{{/if}}</h2>
+    <p class="muted">{{products.length}} {{plural products.length 'product' 'products'}}</p>
+  </div>
+
+  <form class="filters" method="get" action="/#products" role="search">
+    <label class="visually-hidden" for="q">Search products</label>
+    <input id="q" class="input" type="search" name="q" value="{{filters.q}}" placeholder="Search products">
+    {{#if filters.category}}<input type="hidden" name="category" value="{{filters.category}}">{{/if}}
+
+    <label class="visually-hidden" for="sort">Sort by</label>
+    <select id="sort" class="input" name="sort">
+      {{#each sortOptions}}
+        <option value="{{value}}" {{selected value @root.filters.sort}}>{{label}}</option>
+      {{/each}}
+    </select>
+    <button class="btn btn-primary" type="submit">Apply</button>
+  </form>
+
+  <ul class="chips" aria-label="Categories">
+    <li><a class="chip {{#unless filters.category}}chip-active{{/unless}}" href="{{allHref}}" {{#unless filters.category}}aria-current="true"{{/unless}}>All</a></li>
+    {{#each categories}}
+      <li><a class="chip {{#if active}}chip-active{{/if}}" href="{{href}}" {{#if active}}aria-current="true"{{/if}}>{{name}}</a></li>
+    {{/each}}
+  </ul>
+
+  {{#if products.length}}
+    <div class="product-grid">
+      {{#each products}}
+        {{> product_card}}
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="empty">
+      <h3>No products match your search</h3>
+      <p>Try a different word, or <a href="/#products">clear the filters</a>.</p>
+    </div>
+  {{/if}}
+</section>

@@ -1,0 +1,67 @@
+<div class="container">
+  <h1 class="page-title">Your cart</h1>
+
+  {{#if cart.isEmpty}}
+    <div class="empty empty-large">
+      <h2>Your cart is empty</h2>
+      <p>Add a product and it will show up here.</p>
+      <a class="btn btn-primary" href="/#products">Browse products</a>
+    </div>
+  {{else}}
+    <div class="cart-layout">
+      <ul class="cart-lines">
+        {{#each cart.lines}}
+          <li class="cart-line">
+            <a class="tile tile-small" href="/products/{{productId}}" style="background: {{color}}" aria-hidden="true" tabindex="-1">
+              <span class="tile-emoji">{{emoji}}</span>
+            </a>
+
+            <div class="line-info">
+              <h2 class="line-name"><a href="/products/{{productId}}">{{name}}</a></h2>
+              <p class="muted">{{money unitPriceCents}} each</p>
+              {{#if (gt quantity stock)}}
+                <p class="field-error">{{#if stock}}Only {{stock}} left. Lower the quantity.{{else}}Sold out. Remove this item.{{/if}}</p>
+              {{/if}}
+            </div>
+
+            <form class="qty-form" method="post" action="/cart/update">
+              {{> csrf}}
+              <input type="hidden" name="itemId" value="{{id}}">
+              <label class="visually-hidden" for="qty-{{id}}">Quantity for {{name}}</label>
+              <input id="qty-{{id}}" class="input input-qty" type="number" name="quantity" value="{{quantity}}" min="0" max="20">
+              <button type="submit" class="btn btn-small btn-outline">Update</button>
+            </form>
+
+            <p class="line-total">{{money lineTotalCents}}</p>
+
+            <form method="post" action="/cart/remove" class="line-remove">
+              {{> csrf}}
+              <input type="hidden" name="itemId" value="{{id}}">
+              <button type="submit" class="btn btn-small btn-quiet" aria-label="Remove {{name}} from cart">Remove</button>
+            </form>
+          </li>
+        {{/each}}
+      </ul>
+
+      <aside class="summary">
+        <h2>Order summary</h2>
+        <dl class="summary-rows">
+          <div><dt>Subtotal ({{cart.itemCount}} {{plural cart.itemCount 'item' 'items'}})</dt><dd>{{money cart.subtotalCents}}</dd></div>
+          <div><dt>Shipping</dt><dd>{{#if cart.shippingCents}}{{money cart.shippingCents}}{{else}}Free{{/if}}</dd></div>
+          <div class="summary-total"><dt>Total</dt><dd>{{money cart.totalCents}}</dd></div>
+        </dl>
+        {{#if cart.freeShippingGapCents}}
+          <p class="hint">Add {{money cart.freeShippingGapCents}} more for free shipping.</p>
+        {{/if}}
+
+        {{#if cart.hasStockIssue}}
+          <p class="field-error">Fix the highlighted items to continue.</p>
+          <span class="btn btn-primary btn-large btn-block is-disabled" aria-disabled="true">Checkout</span>
+        {{else}}
+          <a class="btn btn-primary btn-large btn-block" href="/checkout">Checkout</a>
+        {{/if}}
+        <a class="summary-link" href="/#products">Continue shopping</a>
+      </aside>
+    </div>
+  {{/if}}
+</div>
