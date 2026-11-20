@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   NotFoundException,
   Param,
@@ -8,6 +9,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
@@ -27,7 +29,10 @@ export class OrdersController {
 
   @Get('checkout')
   async checkoutPage(@Req() req: Request, @Res() res: Response) {
-    const cart = await this.cart.getCart(req.session.userId!);
+    const userId = req.session.userId;
+    if (!userId) throw new UnauthorizedException();
+
+    const cart = await this.cart.getCart(userId);
     if (cart.isEmpty) {
       flash(req, 'error', 'Your cart is empty. Add something before checking out.');
       return res.redirect('/');
@@ -47,7 +52,9 @@ export class OrdersController {
 
   @Post('checkout')
   async checkout(@Body() body: CheckoutForm, @Req() req: Request, @Res() res: Response) {
-    const userId = req.session.userId!;
+    const userId = req.session.userId;
+    if (!userId) throw new UnauthorizedException();
+
     const errors = this.orders.validate(body);
 
     const rerender = async (status: number, formError?: string, fieldErrors = errors) =>
@@ -78,8 +85,13 @@ export class OrdersController {
 
   @Get('orders/:id')
   async confirmation(@Param('id', ParseIntPipe) id: number, @Req() req: Request, @Res() res: Response) {
-    const order = await this.orders.findForUser(id, req.session.userId!);
+    const userId = req.session.userId;
+    if (!userId) throw new UnauthorizedException();
+
+    const order = await this.orders.findForUser(id, userId);
     if (!order) throw new NotFoundException();
+    // Authorization: only the user who placed the order can view it.
+    if (order.userId !== userId) throw new ForbiddenException('You cannot view this order.');
     const method = PAYMENT_METHODS.find((m) => m.value === order.paymentMethod);
     res.render('order', {
       title: `Order #${order.id}`,

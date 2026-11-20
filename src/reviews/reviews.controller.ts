@@ -1,4 +1,14 @@
-import { Body, Controller, Param, ParseIntPipe, Post, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Param,
+  ParseIntPipe,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthGuard } from '../common/auth.guard.js';
 import { flash } from '../common/flash.js';
@@ -16,7 +26,10 @@ export class ReviewsController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const result = await this.reviews.save(req.session.userId!, productId, body);
+    const userId = req.session.userId;
+    if (!userId) throw new UnauthorizedException();
+
+    const result = await this.reviews.save(userId, productId, body);
     if (result.ok) {
       flash(req, 'success', result.updated ? 'Review updated.' : 'Thanks, your review is posted.');
     } else {
