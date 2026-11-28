@@ -1,7 +1,10 @@
 import { Controller, Get, NotFoundException, Param, ParseIntPipe, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { trace } from '../common/flow-trace.js';
+import { SortKeyPipe } from '../common/sort-key.pipe.js';
+import type { SortKey } from '../common/sort-key.pipe.js';
 import { ReviewsService } from '../reviews/reviews.service.js';
-import { ProductsService, SortKey } from './products.service.js';
+import { ProductsService } from './products.service.js';
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'featured', label: 'Featured' },
@@ -23,9 +26,9 @@ export class ProductsController {
     @Res() res: Response,
     @Query('q') q?: string,
     @Query('category') category?: string,
-    @Query('sort') sort?: string,
+    @Query('sort', SortKeyPipe) sortKey: SortKey = 'featured',
   ) {
-    const sortKey = SORT_OPTIONS.some((o) => o.value === sort) ? (sort as SortKey) : 'featured';
+    trace('CONTROLLER', 'ProductsController.home(): building the home page');
     const query = typeof q === 'string' ? q.trim().slice(0, 80) : '';
     const activeCategory = typeof category === 'string' ? category : '';
 
@@ -57,6 +60,7 @@ export class ProductsController {
 
   @Get('products/:id')
   async detail(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+    trace('CONTROLLER', `ProductsController.detail(): product ${id}`);
     const product = await this.products.findOne(id);
     if (!product) throw new NotFoundException();
 

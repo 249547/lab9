@@ -45,7 +45,7 @@ export class ReviewsService {
   async save(
     userId: number,
     productId: number,
-    input: { rating?: string; comment?: string },
+    input: { rating?: string | number; comment?: string },
   ): Promise<SaveReviewResult> {
     const rating = Number(input.rating);
     const comment = (input.comment ?? '').trim();

@@ -3,12 +3,15 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
+import { trace } from '../common/flow-trace.js';
+import type { SortKey } from '../common/sort-key.pipe.js';
 import { Review } from '../reviews/review.entity.js';
 import { User } from '../users/user.entity.js';
+import type { CreateProductDto } from './dto/create-product.dto.js';
 import { Product } from './product.entity.js';
 import { SEED_PRODUCTS, SEED_REVIEWERS, SEED_REVIEWS } from './seed-data.js';
 
-export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name';
+export type { SortKey };
 
 export interface ProductWithRating extends Product {
   avgRating: number | null;
@@ -66,7 +69,24 @@ export class ProductsService implements OnModuleInit {
     return rows.map((r) => r.category);
   }
 
+  /** Adds a product (admin only; the controller enforces that). */
+  create(dto: CreateProductDto) {
+    trace('SERVICE', `ProductsService.create(): saving "${dto.name}"`);
+    return this.products.save(
+      this.products.create({
+        name: dto.name,
+        description: dto.description,
+        priceCents: Math.round(dto.price * 100),
+        category: dto.category,
+        stock: dto.stock,
+        emoji: dto.emoji,
+        color: dto.color,
+      }),
+    );
+  }
+
   async findAll(filters: { q?: string; category?: string; sort?: SortKey }): Promise<ProductWithRating[]> {
+    trace('SERVICE', `ProductsService.findAll(): query ${JSON.stringify(filters)}`);
     const qb = this.products.createQueryBuilder('p');
 
     const q = filters.q?.trim();

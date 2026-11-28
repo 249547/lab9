@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { trace } from '../common/flow-trace.js';
 import { computeTotals, Totals } from '../common/pricing.js';
 import { Product } from '../products/product.entity.js';
 import { CartItem } from './cart-item.entity.js';
@@ -75,6 +76,7 @@ export class CartService {
   }
 
   async add(userId: number, productId: number, quantity: number): Promise<CartResult> {
+    trace('SERVICE', `CartService.add(): user #${userId}, product ${productId}, quantity ${quantity}`);
     if (!Number.isInteger(productId)) return { ok: false, message: 'Choose a product to add.' };
     const qty = Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
 

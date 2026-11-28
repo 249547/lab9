@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { CartItem } from '../cart/cart-item.entity.js';
+import { trace } from '../common/flow-trace.js';
 import { computeTotals } from '../common/pricing.js';
 import { Product } from '../products/product.entity.js';
 import { OrderItem } from './order-item.entity.js';
@@ -52,6 +53,7 @@ export class OrdersService {
    * transaction, so two buyers can never both take the last unit.
    */
   async placeOrder(userId: number, form: CheckoutForm): Promise<Order> {
+    trace('SERVICE', `OrdersService.placeOrder(): user #${userId}, reserving stock in one transaction`);
     return this.dataSource.transaction(async (manager) => {
       const cartItems = await manager.find(CartItem, {
         where: { userId },

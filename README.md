@@ -19,6 +19,22 @@ A server-rendered store built with NestJS 12, TypeORM (SQLite) and Handlebars.
 
 Also included: CSRF protection on every form, stock checks (a transaction prevents two buyers taking the last unit), and error pages.
 
+## NestJS request flow
+
+Every request passes through the full NestJS lifecycle: **middleware, guards, interceptors, pipes, controller, service, interceptors again, and exception filters**. Each stage is implemented in this project, and each one logs a line to the console so you can watch a request move through them.
+
+| Stage | In this project |
+| --- | --- |
+| Middleware | `RequestContextMiddleware`, `LocalsMiddleware` |
+| Guards | `CsrfGuard` and `RolesGuard` (global), `AuthGuard` (controller) |
+| Interceptors | `LoggingInterceptor` (global), `TransformInterceptor` (JSON API) |
+| Pipes | `TrimStringsPipe` and `ValidationPipe` with DTOs (global), `SortKeyPipe` and `ParseIntPipe` (parameter) |
+| Exception filters | `ApiExceptionFilter` (JSON API), `ViewExceptionFilter` (global) |
+
+Extra routes that show these stages: an admin-only page at `/admin/products` (role check) and a JSON API at `/api/products`, `/api/products/:id` and `/api/cart`.
+
+See [docs/REQUEST_FLOW.md](docs/REQUEST_FLOW.md) for the diagram, the file for every stage and real trace output.
+
 ## Run it
 
 Requires Node 20.19 or newer.
@@ -40,19 +56,24 @@ On first start the database (`data/store.db`) is created and filled with 12 samp
 | `PORT` | `3000` | Port to listen on |
 | `DB_PATH` | `./data/store.db` | SQLite file location |
 | `SESSION_SECRET` | dev-only value | Signs session cookies. **Required** when `NODE_ENV=production` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@nook.local`, `admin12345` outside production | Store admin login, created on first start. In production nothing is created unless both are set |
+| `FLOW_TRACE` | on outside production | Set to `false` to silence the per-request flow log |
 
 ## Project layout
 
 ```
 src/
   main.ts                  app setup: sessions, views, static files
-  app.module.ts            database config and global CSRF guard / error filter
+  app.module.ts            database config, middleware, and the global guards, interceptor, pipes and filter
   auth/ users/             signup, login, user entity
   products/                product entity, listing, detail page, seed data
   reviews/                 review entity and posting
   cart/                    cart items and cart operations
   orders/                  checkout, orders, order items
-  common/                  guards, helpers, pricing rules
+  admin/                   admin-only product page (RolesGuard)
+  api/                     JSON API (TransformInterceptor, ApiExceptionFilter)
+  common/                  middleware, guards, interceptors, pipes, filters, helpers
+docs/REQUEST_FLOW.md       the request flow explained, with real traces
 views/                     Handlebars templates (partials/ for navbar, cards)
 public/css/style.css       all styling
 ```

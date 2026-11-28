@@ -314,3 +314,13 @@ textarea.input { resize: vertical; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* ---------- Admin ---------- */
+.table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.admin-table th, .admin-table td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); }
+.admin-table thead th { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+.admin-table tbody th { font-weight: 500; }
+.admin-table a { color: var(--ink); }
+.input-color { padding: 0.25rem; height: 2.7rem; }
+.admin-layout .summary { position: static; }

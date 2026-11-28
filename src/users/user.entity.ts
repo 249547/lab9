@@ -14,6 +14,10 @@ export class User {
   @Column()
   passwordHash: string;
 
+  /** "customer" for everyone who signs up, "admin" for store staff. */
+  @Column({ default: 'customer' })
+  role: string;
+
   @CreateDateColumn()
   createdAt: Date;
 }

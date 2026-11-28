@@ -1,14 +1,23 @@
 import { randomBytes } from 'node:crypto';
+import { Injectable, NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import type { CartService } from '../cart/cart.service.js';
-import type { UsersService } from '../users/users.service.js';
+import { CartService } from '../cart/cart.service.js';
+import { UsersService } from '../users/users.service.js';
+import { trace } from './flow-trace.js';
 
 /**
- * Makes the logged-in user, cart count, flash messages and CSRF token
- * available to every template.
+ * STAGE 1: Middleware.
+ * Makes the logged-in user, cart count, flash messages and CSRF token available
+ * to every template.
  */
-export function localsMiddleware(users: UsersService, cart: CartService) {
-  return async (req: Request, res: Response, next: NextFunction) => {
+@Injectable()
+export class LocalsMiddleware implements NestMiddleware {
+  constructor(
+    private readonly users: UsersService,
+    private readonly cart: CartService,
+  ) {}
+
+  async use(req: Request, res: Response, next: NextFunction) {
     try {
       const session = req.session;
 
@@ -20,17 +29,18 @@ export function localsMiddleware(users: UsersService, cart: CartService) {
       delete session.flash;
 
       if (session.userId) {
-        const user = await users.findById(session.userId);
+        const user = await this.users.findById(session.userId);
         if (user) {
-          res.locals.user = { id: user.id, name: user.name };
-          res.locals.cartCount = await cart.count(user.id);
+          res.locals.user = { id: user.id, name: user.name, role: user.role, isAdmin: user.role === 'admin' };
+          res.locals.cartCount = await this.cart.count(user.id);
         } else {
           delete session.userId;
         }
       }
+      trace('MIDDLEWARE', `LocalsMiddleware: ${res.locals.user ? `user #${res.locals.user.id}` : 'guest'}, CSRF token ready`);
       next();
     } catch (err) {
       next(err);
     }
-  };
+  }
 }

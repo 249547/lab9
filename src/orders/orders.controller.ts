@@ -16,6 +16,7 @@ import type { Request, Response } from 'express';
 import { CartService } from '../cart/cart.service.js';
 import { AuthGuard } from '../common/auth.guard.js';
 import { flash } from '../common/flash.js';
+import { trace } from '../common/flow-trace.js';
 import { CheckoutError, OrdersService, PAYMENT_METHODS } from './orders.service.js';
 import type { CheckoutForm } from './orders.service.js';
 
@@ -55,6 +56,7 @@ export class OrdersController {
     const userId = req.session.userId;
     if (!userId) throw new UnauthorizedException();
 
+    trace('CONTROLLER', 'OrdersController.checkout(): validating delivery details');
     const errors = this.orders.validate(body);
 
     const rerender = async (status: number, formError?: string, fieldErrors = errors) =>

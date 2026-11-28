@@ -4,10 +4,7 @@ import session from 'express-session';
 import hbs from 'hbs';
 import { join } from 'node:path';
 import { AppModule } from './app.module.js';
-import { CartService } from './cart/cart.service.js';
 import { registerHelpers } from './common/helpers.js';
-import { localsMiddleware } from './common/locals.middleware.js';
-import { UsersService } from './users/users.service.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -35,7 +32,6 @@ async function bootstrap() {
       cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 24 * 7 },
     }),
   );
-  app.use(localsMiddleware(app.get(UsersService), app.get(CartService)));
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
