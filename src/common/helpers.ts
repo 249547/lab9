@@ -10,6 +10,7 @@ export function registerHelpers(engine: typeof hbs) {
   engine.registerHelper('checked', (a: unknown, b: unknown) => (a === b ? 'checked' : ''));
   engine.registerHelper('plural', (n: number, one: string, many: string) => (n === 1 ? one : many));
   engine.registerHelper('rating', (value: number) => (value ? Number(value).toFixed(1) : ''));
+  engine.registerHelper('json', (value: unknown) => JSON.stringify(value));
   engine.registerHelper('date', (value: string | Date) =>
     new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
   );
