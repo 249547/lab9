@@ -32,8 +32,9 @@ export class ProductsController {
     const query = typeof q === 'string' ? q.trim().slice(0, 80) : '';
     const activeCategory = typeof category === 'string' ? category : '';
 
-    const [list, categories] = await Promise.all([
+    const [list, catalogProducts, categoryNames] = await Promise.all([
       this.products.findAll({ q: query, category: activeCategory, sort: sortKey }),
+      this.products.findAll({}),
       this.products.categories(),
     ]);
 
@@ -50,8 +51,26 @@ export class ProductsController {
     res.render('home', {
       title: 'Shop everyday goods',
       products: list,
+      catalogPayload: {
+        products: catalogProducts.map(
+          ({ id, name, description, priceCents, category, stock, emoji, color, avgRating, reviewCount }) => ({
+            id,
+            name,
+            description,
+            priceCents,
+            category,
+            stock,
+            emoji,
+            color,
+            avgRating,
+            reviewCount,
+          }),
+        ),
+        categories: categoryNames,
+        filters: { q: query, category: activeCategory, sort: sortKey },
+      },
       allHref: hrefFor(''),
-      categories: categories.map((name) => ({ name, active: name === activeCategory, href: hrefFor(name) })),
+      categories: categoryNames.map((name) => ({ name, active: name === activeCategory, href: hrefFor(name) })),
       sortOptions: SORT_OPTIONS,
       filters: { q: query, category: activeCategory, sort: sortKey },
       isFiltered: Boolean(query || activeCategory),

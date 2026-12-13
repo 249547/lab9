@@ -161,6 +161,8 @@ textarea.input { resize: vertical; }
   border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
   text-decoration: none; font-size: 0.95rem;
 }
+.chips button.chip { font: inherit; cursor: pointer; }
+.catalog-clear { border: 0; padding: 0; background: none; color: var(--forest); font: inherit; text-decoration: underline; cursor: pointer; }
 .chip:hover { border-color: var(--ink); }
 .chip-active { background: var(--ink); border-color: var(--ink); color: #fff; }
 .chip-active:hover { color: #fff; }

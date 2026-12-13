@@ -1,6 +1,6 @@
 # Nook: e-commerce store built with NestJS
 
-A server-rendered store built with NestJS 12, TypeORM (SQLite) and Handlebars.
+A store built with NestJS 12, TypeORM (SQLite), Handlebars and React.
 
 ## Features
 
@@ -10,7 +10,7 @@ A server-rendered store built with NestJS 12, TypeORM (SQLite) and Handlebars.
 | Login / logout | `src/auth` (`/login`, `POST /logout`), session cookie, new session on login |
 | Navbar | `views/partials/navbar.hbs` (shows user name, cart count, login state) |
 | Hero section | top of `views/home.hbs` |
-| Product listing | `src/products` and `views/home.hbs` (search, category filter, sorting) |
+| Product listing | `src/products` and `client/main.jsx` (React search, category filter, sorting with state hooks) |
 | Reviews | `src/reviews` and `views/product.hbs` (1 to 5 stars, one review per user per product) |
 | Add product to cart | `POST /cart/add` from listing cards and the product page |
 | Display cart | `GET /cart` with line totals, shipping and order total |
@@ -45,7 +45,7 @@ npm run build
 npm run start:prod        # http://localhost:3000
 ```
 
-For development with auto-reload: `npm run start:dev`.
+For development with auto-reload: `npm run start:dev`. The start scripts build the React catalog bundle before launching NestJS.
 
 On first start the database (`data/store.db`) is created and filled with 12 sample products and a few reviews. Delete the `data` folder to reset everything.
 
@@ -73,6 +73,7 @@ src/
   admin/                   admin-only product page (RolesGuard)
   api/                     JSON API (TransformInterceptor, ApiExceptionFilter)
   common/                  middleware, guards, interceptors, pipes, filters, helpers
+client/main.jsx            React catalog with stateful search, filters and sorting
 docs/REQUEST_FLOW.md       the request flow explained, with real traces
 views/                     Handlebars templates (partials/ for navbar, cards)
 public/css/style.css       all styling

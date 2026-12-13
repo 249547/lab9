@@ -30,7 +30,16 @@
 </section>
 {{/unless}}
 
-<section class="container listing" id="products">
+<div
+  id="product-catalog"
+  data-payload="{{json catalogPayload}}"
+  data-csrf-token="{{csrfToken}}"
+  hidden
+></div>
+<script type="module" src="/assets/catalog.js"></script>
+
+<section class="container listing" id="catalog-fallback">
+  <div id="products">
   <div class="section-head">
     <h2>{{#if isFiltered}}Search results{{else}}All products{{/if}}</h2>
     <p class="muted">{{products.length}} {{plural products.length 'product' 'products'}}</p>
@@ -69,4 +78,5 @@
       <p>Try a different word, or <a href="/#products">clear the filters</a>.</p>
     </div>
   {{/if}}
+  </div>
 </section>
