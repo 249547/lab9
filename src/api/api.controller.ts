@@ -1,9 +1,12 @@
 import {
   Controller,
+  BadRequestException,
+  Body,
   Get,
   NotFoundException,
   Param,
   ParseIntPipe,
+  Post,
   Query,
   UseFilters,
   UseGuards,
@@ -17,6 +20,7 @@ import { SortKeyPipe } from '../common/sort-key.pipe.js';
 import type { SortKey } from '../common/sort-key.pipe.js';
 import { TransformInterceptor } from '../common/transform.interceptor.js';
 import { CartService } from '../cart/cart.service.js';
+import { AddToCartDto } from '../cart/dto/add-to-cart.dto.js';
 import { ProductsService } from '../products/products.service.js';
 
 /**
@@ -42,6 +46,12 @@ export class ApiController {
     return this.products.findAll({ q, category, sort });
   }
 
+  @Get('categories')
+  listCategories() {
+    trace('CONTROLLER', 'ApiController.listCategories()');
+    return this.products.categories();
+  }
+
   @Get('products/:id')
   async getProduct(@Param('id', ParseIntPipe) id: number) {
     trace('CONTROLLER', `ApiController.getProduct(): product ${id}`);
@@ -56,5 +66,15 @@ export class ApiController {
   getCart(@CurrentUserId() userId: number) {
     trace('CONTROLLER', `ApiController.getCart(): user #${userId}`);
     return this.cart.getCart(userId);
+  }
+
+  @Post('cart/items')
+  @UseGuards(AuthGuard)
+  async addCartItem(@Body() dto: AddToCartDto, @CurrentUserId() userId: number) {
+    trace('CONTROLLER', `ApiController.addCartItem(): user #${userId}, product ${dto.productId}`);
+    const result = await this.cart.add(userId, dto.productId, dto.quantity ?? 1);
+    if (!result.ok) throw new BadRequestException(result.message);
+
+    return { message: result.message, cart: await this.cart.getCart(userId) };
   }
 }

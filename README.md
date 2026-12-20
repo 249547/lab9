@@ -10,9 +10,9 @@ A store built with NestJS 12, TypeORM (SQLite), Handlebars and React.
 | Login / logout | `src/auth` (`/login`, `POST /logout`), session cookie, new session on login |
 | Navbar | `views/partials/navbar.hbs` (shows user name, cart count, login state) |
 | Hero section | top of `views/home.hbs` |
-| Product listing | `src/products` and `client/main.jsx` (React search, category filter, sorting with state hooks) |
+| Product listing | `src/products` and `client/main.jsx` (React search, category filter, sorting and Axios API requests) |
 | Reviews | `src/reviews` and `views/product.hbs` (1 to 5 stars, one review per user per product) |
-| Add product to cart | `POST /cart/add` from listing cards and the product page |
+| Add product to cart | `POST /api/cart/items` via Axios from React, plus `POST /cart/add` from product pages |
 | Display cart | `GET /cart` with line totals, shipping and order total |
 | Edit cart | `POST /cart/update` (change quantity, 0 removes) and `POST /cart/remove` |
 | Checkout | `GET/POST /checkout`, then `GET /orders/:id` confirmation |
@@ -73,10 +73,12 @@ src/
   admin/                   admin-only product page (RolesGuard)
   api/                     JSON API (TransformInterceptor, ApiExceptionFilter)
   common/                  middleware, guards, interceptors, pipes, filters, helpers
-client/main.jsx            React catalog with stateful search, filters and sorting
 docs/REQUEST_FLOW.md       the request flow explained, with real traces
 views/                     Handlebars templates (partials/ for navbar, cards)
 public/css/style.css       all styling
+client/
+  main.jsx                 React catalog with stateful search, filters and sorting
+  api.js                   Axios client for the products, categories and cart API
 ```
 
 ## Notes and limits

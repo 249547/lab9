@@ -8,7 +8,7 @@
       <li>
         <a href="/cart" class="cart-link">
           Cart
-          {{#if cartCount}}<span class="cart-count" aria-label="{{cartCount}} {{plural cartCount 'item' 'items'}} in cart">{{cartCount}}</span>{{/if}}
+          <span class="cart-count" data-cart-count aria-label="{{cartCount}} {{plural cartCount 'item' 'items'}} in cart" {{#unless cartCount}}hidden{{/unless}}>{{cartCount}}</span>
         </a>
       </li>
     </ul>
@@ -27,3 +27,13 @@
     </div>
   </nav>
 </header>
+<script>
+  document.addEventListener('nook:cart-updated', (event) => {
+    const badge = document.querySelector('[data-cart-count]');
+    const count = Number(event.detail?.itemCount);
+    if (!badge || !Number.isInteger(count) || count < 0) return;
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+    badge.setAttribute('aria-label', `${count} ${count === 1 ? 'item' : 'items'} in cart`);
+  });
+</script>

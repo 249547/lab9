@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
+import { addCartItem, fetchCategories, fetchProducts, getApiError } from './api.js';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
-function ProductCard({ product, csrfToken, returnTo }) {
+function ProductCard({ product, isAdding, onAddToCart }) {
   const rating = Math.max(0, Math.min(5, Math.round(product.avgRating || 0)));
 
   return (
@@ -41,15 +42,14 @@ function ProductCard({ product, csrfToken, returnTo }) {
         <div className="card-foot">
           <p className="price">{currency.format(product.priceCents / 100)}</p>
           {product.stock > 0 ? (
-            <form method="post" action="/cart/add">
-              <input type="hidden" name="_csrf" value={csrfToken} />
-              <input type="hidden" name="productId" value={product.id} />
-              <input type="hidden" name="quantity" value="1" />
-              <input type="hidden" name="returnTo" value={returnTo} />
-              <button type="submit" className="btn btn-small btn-primary">
-                Add to cart
-              </button>
-            </form>
+            <button
+              type="button"
+              className="btn btn-small btn-primary"
+              onClick={() => onAddToCart(product)}
+              disabled={isAdding}
+            >
+              {isAdding ? 'Adding…' : 'Add to cart'}
+            </button>
           ) : (
             <a className="btn btn-small btn-quiet" href={`/products/${product.id}`}>
               View
@@ -65,30 +65,59 @@ function ProductCatalog({ payload, csrfToken }) {
   const [query, setQuery] = useState(payload.filters.q);
   const [category, setCategory] = useState(payload.filters.category);
   const [sort, setSort] = useState(payload.filters.sort);
+  const [products, setProducts] = useState(payload.products);
+  const [categories, setCategories] = useState(payload.categories);
+  const [isLoading, setIsLoading] = useState(false);
+  const [productsError, setProductsError] = useState('');
+  const [categoriesError, setCategoriesError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [addingProductId, setAddingProductId] = useState(null);
+  const [cartFeedback, setCartFeedback] = useState(null);
 
-  const visibleProducts = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    const matches = payload.products.filter((product) => {
-      const matchesQuery =
-        !normalizedQuery ||
-        product.name.toLowerCase().includes(normalizedQuery) ||
-        product.description.toLowerCase().includes(normalizedQuery);
-      return matchesQuery && (!category || product.category === category);
-    });
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCategories(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setCategories(result);
+          setCategoriesError('');
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setCategoriesError(getApiError(error).message);
+      });
 
-    switch (sort) {
-      case 'price-asc':
-        return matches.sort((a, b) => a.priceCents - b.priceCents);
-      case 'price-desc':
-        return matches.sort((a, b) => b.priceCents - a.priceCents);
-      case 'name':
-        return matches.sort((a, b) => a.name.localeCompare(b.name));
-      default:
-        return matches;
-    }
-  }, [payload.products, query, category, sort]);
+    return () => controller.abort();
+  }, [reloadKey]);
 
-  const isFiltered = Boolean(query || category);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(async () => {
+      setIsLoading(true);
+      setProductsError('');
+
+      try {
+        const results = await fetchProducts(
+          { q: query.trim() || undefined, category: category || undefined, sort },
+          controller.signal,
+        );
+        setProducts(results);
+      } catch (error) {
+        if (!controller.signal.aborted) setProductsError(getApiError(error).message);
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [query, category, sort, reloadKey]);
+
+  const visibleProducts = products;
+
+  const isFiltered = Boolean(query.trim() || category);
   const returnToParams = new URLSearchParams();
   if (query.trim()) returnToParams.set('q', query.trim());
   if (category) returnToParams.set('category', category);
@@ -100,6 +129,24 @@ function ProductCatalog({ payload, csrfToken }) {
     window.history.replaceState(null, '', returnTo);
   }, [returnTo]);
 
+  async function handleAddToCart(product) {
+    setAddingProductId(product.id);
+    setCartFeedback(null);
+
+    try {
+      const result = await addCartItem({ _csrf: csrfToken, productId: product.id, quantity: 1 });
+      setCartFeedback({ message: result.message, needsLogin: false });
+      document.dispatchEvent(
+        new CustomEvent('nook:cart-updated', { detail: { itemCount: result.cart.itemCount } }),
+      );
+    } catch (error) {
+      const apiError = getApiError(error);
+      setCartFeedback({ message: apiError.message, needsLogin: apiError.status === 401 });
+    } finally {
+      setAddingProductId(null);
+    }
+  }
+
   return (
     <section className="container listing" id="products">
       <div className="section-head">
@@ -108,6 +155,23 @@ function ProductCatalog({ payload, csrfToken }) {
           {visibleProducts.length} {visibleProducts.length === 1 ? 'product' : 'products'}
         </p>
       </div>
+      {(productsError || categoriesError) && (
+        <p className="catalog-feedback flash flash-error" role="alert">
+          {productsError} {categoriesError}{' '}
+          <button type="button" className="catalog-clear" onClick={() => setReloadKey((key) => key + 1)}>
+            Retry
+          </button>
+        </p>
+      )}
+      {cartFeedback && (
+        <p
+          className={`catalog-feedback flash ${cartFeedback.needsLogin ? 'flash-error' : 'flash-success'}`}
+          role={cartFeedback.needsLogin ? 'alert' : 'status'}
+        >
+          {cartFeedback.message}{' '}
+          {cartFeedback.needsLogin && <a href="/login">Log in</a>}
+        </p>
+      )}
 
       <form className="filters" role="search" onSubmit={(event) => event.preventDefault()}>
         <label className="visually-hidden" htmlFor="catalog-search">
@@ -137,6 +201,12 @@ function ProductCatalog({ payload, csrfToken }) {
         </select>
       </form>
 
+      {isLoading && (
+        <p className="muted" role="status">
+          Updating products…
+        </p>
+      )}
+
       <ul className="chips" aria-label="Categories">
         <li>
           <button
@@ -148,7 +218,7 @@ function ProductCatalog({ payload, csrfToken }) {
             All
           </button>
         </li>
-        {payload.categories.map((name) => (
+        {categories.map((name) => (
           <li key={name}>
             <button
               type="button"
@@ -165,7 +235,12 @@ function ProductCatalog({ payload, csrfToken }) {
       {visibleProducts.length > 0 ? (
         <div className="product-grid">
           {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} csrfToken={csrfToken} returnTo={returnTo} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              isAdding={addingProductId !== null}
+              onAddToCart={handleAddToCart}
+            />
           ))}
         </div>
       ) : (
